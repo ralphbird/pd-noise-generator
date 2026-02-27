@@ -10,7 +10,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pdns"]
+      test: ["CMD-SHELL", "pg_isready -U pdns -d pdns_db"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -24,7 +24,8 @@ services:
       - "3001:3001"
     environment:
       PORT: 3001
-      DATABASE_URL: ${DATABASE_URL}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://pdns:pdnspassword@db:5432/pdns_db}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:8080}
       JWT_SECRET: ${JWT_SECRET}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
@@ -33,11 +34,13 @@ services:
 
   web:
     build:
-      context: ./client
+      context: .
+      dockerfile: client/Dockerfile
       args:
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID}
         VITE_API_URL: ${VITE_API_URL}
         VITE_WEBHOOK_BASE_URL: ${VITE_WEBHOOK_BASE_URL}
+        VITE_DEV_LOGIN: ${VITE_DEV_LOGIN:-false}
     depends_on:
       - api
     ports:
