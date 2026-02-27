@@ -89,10 +89,13 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       mappingProfileId: state.selectedMappingProfileId,
     };
 
-    // Merge pdRegion into credentials
+    // Merge pdRegion into credentials, falling back to Zustand store values
+    // if the user hasn't saved credentials to the DB via the Settings page
     const fullCredentials = {
-        ...credentials,
-        pdRegion: state.pdRegion
+        apiToken: credentials?.apiToken || state.apiToken,
+        globalRoutingKey: credentials?.globalRoutingKey || state.globalRoutingKey,
+        fromEmail: credentials?.fromEmail || state.fromEmail,
+        pdRegion: state.pdRegion,
     };
 
     // Clone to strip any non-serializable references

@@ -23,7 +23,7 @@ export const Login: React.FC = () => {
               }}
             />
             
-            {import.meta.env.DEV && (
+            {(import.meta.env.DEV || import.meta.env.VITE_DEV_LOGIN === 'true') && (
                 <button 
                     onClick={() => loginAsDev()}
                     className="text-xs text-gray-400 hover:text-gray-600 underline"
